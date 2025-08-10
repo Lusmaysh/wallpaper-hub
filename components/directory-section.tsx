@@ -1,83 +1,25 @@
-"use client"
+"use client";
 
 import { useState, useEffect, useRef } from "react"
 import { ExternalLink, Star, Users, ImageIcon } from 'lucide-react'
 import { Button } from "@/components/ui/button"
+import { AddDirectoryForm } from "@/components/addDirectoryForm";
 
-const directories = [
-  {
-    id: 1,
-    name: "Unsplash",
-    description: "Beautiful, free images and photos that you can download and use for any project.",
-    category: "Photography",
-    rating: 4.9,
-    users: "2M+",
-    wallpapers: "3M+",
-    url: "https://unsplash.com",
-    featured: true
-  },
-  {
-    id: 2,
-    name: "Wallhaven",
-    description: "High-quality wallpapers with advanced filtering and community-driven content.",
-    category: "Community",
-    rating: 4.8,
-    users: "500K+",
-    wallpapers: "1.2M+",
-    url: "https://wallhaven.cc",
-    featured: true
-  },
-  {
-    id: 3,
-    name: "Pexels",
-    description: "Free stock photos, royalty free images & videos shared by creators.",
-    category: "Stock Photos",
-    rating: 4.7,
-    users: "1.5M+",
-    wallpapers: "2.8M+",
-    url: "https://pexels.com",
-    featured: false
-  },
-  {
-    id: 4,
-    name: "InterfaceLIFT",
-    description: "High resolution desktop wallpapers for widescreen, fullscreen, and mobile.",
-    category: "High-Res",
-    rating: 4.6,
-    users: "300K+",
-    wallpapers: "50K+",
-    url: "https://interfacelift.com",
-    featured: false
-  },
-  {
-    id: 5,
-    name: "WallpaperAccess",
-    description: "Free HD wallpapers and background images for desktop and mobile devices.",
-    category: "General",
-    rating: 4.5,
-    users: "800K+",
-    wallpapers: "900K+",
-    url: "https://wallpaperaccess.com",
-    featured: false
-  },
-  {
-    id: 6,
-    name: "Zedge",
-    description: "Personalize your phone with wallpapers, ringtones, and notification sounds.",
-    category: "Mobile",
-    rating: 4.4,
-    users: "1.2M+",
-    wallpapers: "2M+",
-    url: "https://zedge.net",
-    featured: false
-  }
-]
+
 
 export function DirectorySection() {
   const [isVisible, setIsVisible] = useState(false)
   const [hoveredId, setHoveredId] = useState<number | null>(null)
   const sectionRef = useRef<HTMLElement>(null)
+  const [directories, setDirectories] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
 
+  useEffect(() => {
+    fetch("/api/directories")
+      .then(res => res.json())
+      .then(data => setDirectories(data));
+  }, []);
+  
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -179,9 +121,24 @@ export function DirectorySection() {
         </div>
 
         <div className="text-center mt-16">
-          <Button size="lg" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800 px-8 py-3 text-lg">
-            Submit a Resource
+          <Button
+            size="lg"
+            variant="outline"
+            className="border-slate-600 text-slate-300 hover:bg-slate-800 px-8 py-3 text-lg"
+            onClick={() => setShowForm(prev => !prev)}
+          >
+            {showForm ? "Close Form" : "Submit a Resource"}
           </Button>
+          {showForm && (
+            <div className="max-w-xl mx-auto mt-8">
+              <AddDirectoryForm onAdd={() => {
+                fetch("/api/directories")
+                  .then(res => res.json())
+                  .then(data => setDirectories(data));
+                setShowForm(false); // form tertutup setelah submit
+              }} />
+            </div>
+          )}
         </div>
       </div>
     </section>
